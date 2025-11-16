@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brandmans Intervallträning - Nybörjare</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 50%, #1e40af 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 24px;
+        }
+        h1 {
+            font-size: 28px;
+            color: #1d4ed8;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .progress-box {
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #d1d5db;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #1d4ed8;
+            transition: width 0.3s;
+        }
+        .timer {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .timer-number {
+            font-size: 80px;
+            font-weight: bold;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+        .timer-label {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .work { color: #1d4ed8; }
+        .rest { color: #10b981; }
+        .exercise-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+        .exercise-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        .info-btn {
+            background: none;
+            border: none;
+            color: #1d4ed8;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0 8px;
+        }
+        .exercise-info {
+            background: white;
+            border-left: 4px solid #1d4ed8;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.6;
+            display: none;
+        }
+        .exercise-info.show { display: block; }
+        .exercise-counter {
+            font-size: 14px;
+            color: #666;
+        }
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .button-row {
+            display: flex;
+            gap: 12px;
+        }
+        button {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-full { width: 100%; }
+        .btn-start { background: #16a34a; }
+        .btn-start:hover { background: #15803d; }
+        .btn-pause { background: #eab308; }
+        .btn-pause:hover { background: #ca8a04; }
+        .btn-reset { background: #6b7280; }
+        .btn-reset:hover { background: #4b5563; }
+        .btn-next { background: #2563eb; }
+        .btn-next:hover { background: #1d4ed8; }
+        .btn-next:disabled { background: #d1d5db; cursor: not-allowed; }
+        .complete-box {
+            background: #dcfce7;
+            border: 2px solid #16a34a;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .complete-emoji { font-size: 48px; margin-bottom: 12px; }
+        .complete-title { font-size: 24px; font-weight: bold; color: #16a34a; margin-bottom: 8px; }
+        .complete-text { color: #4b5563; }
+        .exercise-list {
+            margin-top: 24px;
+        }
+        .exercise-list h3 {
+            font-size: 16px;
+            font-weight: bold;
+            color: #4b5563;
+            margin-bottom: 12px;
+        }
+        .exercise-item {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #f9fafb;
+        }
+        .exercise-item.active {
+            background: #dbeafe;
+            border: 2px solid #1d4ed8;
+        }
+        .exercise-item-name { font-weight: 600; margin-bottom: 4px; }
+        .exercise-item-time { font-size: 14px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔵 Brandmans Träning - NYBÖRJARE</h1>
+        <div class="subtitle">25 minuter • Kroppsvikt • Längre pauser</div>
+
+```
+    <div class="progress-box">
+        <div class="progress-header">
+            <span id="blockName">Uppvärmning</span>
+            <span id="roundInfo">Varv 1/1</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+    </div>
+
+    <div class="timer">
+        <div class="timer-number" id="timerNumber">0</div>
+        <div class="timer-label" id="timerLabel">💪 KÖR!</div>
+    </div>
+
+    <div class="exercise-box">
+        <div class="exercise-header">
+            <h2 class="exercise-name" id="exerciseName">Jumping Jacks</h2>
+            <button class="info-btn" id="infoBtn" onclick="toggleInfo()">ℹ️</button>
+        </div>
+        <div class="exercise-info" id="exerciseInfo"></div>
+        <div class="exercise-counter" id="exerciseCounter">Övning 1 av 6</div>
+    </div>
+
+    <div class="buttons">
+        <button class="btn-start btn-full" id="startBtn" onclick="startTimer()">▶️ Starta</button>
+        <button class="btn-pause btn-full" id="pauseBtn" onclick="pauseTimer()" style="display:none;">⏸️ Pausa</button>
+        <div class="button-row">
+            <button class="btn-reset" onclick="resetWorkout()">🔄 Återställ</button>
+            <button class="btn-next" id="nextBtn" onclick="nextExercise()">Nästa ➡️</button>
+        </div>
+    </div>
+
+    <div id="completeBox" style="display:none;" class="complete-box">
+        <div class="complete-emoji">🎉</div>
+        <div class="complete-title">Grattis! Passet klart!</div>
+        <div class="complete-text">Bra jobbat! Fortsätt träna så blir du starkare! 💪🔥</div>
+    </div>
+
+    <div class="exercise-list">
+        <h3>Alla övningar i detta block:</h3>
+        <div id="exerciseList"></div>
+    </div>
+</div>
+
+<script>
+    const workout = [
+        {
+            name: "Uppvärmning",
+            rounds: 1,
+            workTime: 45,
+            restTime: 15,
+            exercises: [
+                { name: "Jumping Jacks (lätta)", description: "1. Stå med fötterna ihop\n2. Hoppa isär fötterna, armar upp\n3. Hoppa tillbaka\n4. Lugnt tempo\n\nTips: Landa mjukt, ta det lugnt!" },
+                { name: "Armcirklar", description: "1. Armar ut åt sidorna\n2. Små cirklar framåt 20 sek\n3. Små cirklar bakåt 20 sek\n\nTips: Små, kontrollerade rörelser!" },
+                { name: "Marching på plats", description: "1. Spring lätt på plats\n2. Lyft knäna lite\n3. Pumpa med armarna\n4. Öka pulsen gradvis\n\nTips: Börja långsamt!" },
+                { name: "Squats (lätta)", description: "1. Fötter axelbrett\n2. Böj knäna lite, inte djupt\n3. Res dig upp\n4. Lugnt tempo\n\nTips: Inte för djupt, värm upp!" }
+            ]
+        },
+        {
+            name: "Block 1: Kondition",
+            rounds: 3,
+            workTime: 30,
+            restTime: 30,
+            exercises: [
+                { name: "Marching på plats", description: "1. Spring lätt på plats\n2. Lyft knäna mot bröstet\n3. Håll jämnt tempo\n4. Andas lugnt\n\nTips: Inte för snabbt, hitta din takt!" },
+                { name: "Squats", description: "1. Fötter axelbrett isär\n2. Böj knäna, sätt dig bakåt\n3. Gå ner så långt du kan\n4. Res dig upp\n\nTips: Håll ryggen rak!" },
+                { name: "Modified Burpees", description: "1. Stå upprätt\n2. Sätt händerna i golvet\n3. KLIVA (inte hoppa) benen bakåt\n4. KLIVA fram igen\n5. Res dig upp\n\nTips: Inga hopp behövs!" }
+            ]
+        },
+        {
+            name: "Block 2: Styrka",
+            rounds: 2,
+            workTime: 30,
+            restTime: 30,
+            exercises: [
+                { name: "Knä-Push-ups", description: "1. På knäna, händer i golvet\n2. Sänk överkroppen\n3. Tryck upp\n4. Håll kroppen rak\n\nTips: Knäna i golvet gör det lättare!" },
+                { name: "Statiska Lunges", description: "1. Ett ben framåt, ett bakåt\n2. Böj båda knäna\n3. Upp och ner utan att flytta fötterna\n4. Byt ben efter halva tiden\n\nTips: Håll balansen!" },
+                { name: "Plank på knän", description: "1. På knän och underarmar\n2. Lyft höften så kroppen blir rak\n3. Håll positionen\n4. Andas lugnt\n\nTips: Spänn magen!" },
+                { name: "Wall Sit (väggstöd)", description: "1. Stå med ryggen mot vägg\n2. Glid ner tills låren är vågräta\n3. Håll positionen\n4. Armarna längs kroppen\n\nTips: Om för tungt, gå inte lika djupt!" }
+            ]
+        },
+        {
+            name: "Block 3: Rörlighet",
+            rounds: 2,
+            workTime: 30,
+            restTime: 30,
+            exercises: [
+                { name: "Bird Dogs", description: "1. På alla fyra\n2. Sträck ut höger arm och vänster ben\n3. Tillbaka, byt sida\n4. Fortsätt växla\n\nTips: Håll ryggen rak och balansen!" },
+                { name: "Standing Knee Raises", description: "1. Stå upprätt\n2. Lyft höger knä mot bröstet\n3. Ner, lyft vänster knä\n4. Fortsätt växla\n\nTips: Håll i något för balans om det behövs!" },
+                { name: "Arm Raises", description: "1. Stå upprätt\n2. Lyft armarna framåt till axelhöjd\n3. Ner igen\n4. Upprepa\n\nTips: Kontrollerade rörelser!" }
+            ]
+        }
+    ];
+
+    let currentBlock = 0;
+    let currentExercise = 0;
+    let currentRound = 1;
+    let timeLeft = 0;
+    let isRunning = false;
+    let isRest = false;
+    let timer = null;
+    let infoVisible = false;
+    let audioContext = null;
+    let audioInitialized = false;
+
+    function initAudio() {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            audioInitialized = true;
+        }
+        if (audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+    }
+
+    function playBeep(frequency, duration) {
+        if (!audioContext || !audioInitialized) {
+            initAudio();
+        }
+        
+        try {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(1.0, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        } catch (e) {
+            console.log('Audio error:', e);
+        }
+    }
+
+    function updateDisplay() {
+        const block = workout[currentBlock];
+        const exercise = block.exercises[currentExercise];
+        
+        document.getElementById('blockName').textContent = block.name;
+        document.getElementById('roundInfo').textContent = `Varv ${currentRound}/${block.rounds}`;
+        document.getElementById('exerciseName').textContent = isRest ? 'Vila - Nästa:' : exercise.name;
+        document.getElementById('exerciseInfo').textContent = exercise.description;
+        document.getElementById('exerciseCounter').textContent = `Övning ${currentExercise + 1} av ${block.exercises.length}`;
+        document.getElementById('timerNumber').textContent = timeLeft;
+        
+        const timerNum = document.getElementById('timerNumber');
+        const timerLabel = document.getElementById('timerLabel');
+        
+        if (isRest) {
+            timerNum.className = 'timer-number rest';
+            timerLabel.className = 'timer-label rest';
+            timerLabel.textContent = '💧 VILA';
+        } else {
+            timerNum.className = 'timer-number work';
+            timerLabel.className = 'timer-label work';
+            timerLabel.textContent = '💪 KÖR!';
+        }
+        
+        const progress = ((currentExercise + 1) / block.exercises.length) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+        
+        updateExerciseList();
+    }
+
+    function updateExerciseList() {
+        const block = workout[currentBlock];
+        const list = document.getElementById('exerciseList');
+        list.innerHTML = '';
+        
+        block.exercises.forEach((ex, idx) => {
+            const item = document.createElement('div');
+            item.className = 'exercise-item' + (idx === currentExercise ? ' active' : '');
+            item.innerHTML = `
+                <div class="exercise-item-name">${ex.name}</div>
+                <div class="exercise-item-time">${block.workTime}s arbete / ${block.restTime}s vila</div>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    function toggleInfo() {
+        infoVisible = !infoVisible;
+        const info = document.getElementById('exerciseInfo');
+        info.className = 'exercise-info' + (infoVisible ? ' show' : '');
+    }
+
+    function startTimer() {
+        initAudio();
+        
+        const block = workout[currentBlock];
+        if (timeLeft === 0) {
+            timeLeft = isRest ? block.restTime : block.workTime;
+        }
+        isRunning = true;
+        document.getElementById('startBtn').style.display = 'none';
+        document.getElementById('pauseBtn').style.display = 'block';
+        document.getElementById('nextBtn').disabled = false;
+        
+        timer = setInterval(() => {
+            timeLeft--;
+            
+            if (timeLeft === 5 || timeLeft === 4 || timeLeft === 3 || timeLeft === 2 || timeLeft === 1) {
+                playBeep(1000, 0.15);
+            } else if (timeLeft === 0) {
+                playBeep(1500, 0.4);
+            }
+            
+            updateDisplay();
+            if (timeLeft <= 0) {
+                nextExercise();
+            }
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        isRunning = false;
+        clearInterval(timer);
+        document.getElementById('startBtn').style.display = 'block';
+        document.getElementById('pauseBtn').style.display = 'none';
+    }
+
+    function nextExercise() {
+        clearInterval(timer);
+        const block = workout[currentBlock];
+        
+        if (isRest) {
+            if (currentExercise < block.exercises.length - 1) {
+                currentExercise++;
+                timeLeft = block.workTime;
+                isRest = false;
+            } else {
+                if (currentRound < block.rounds) {
+                    currentRound++;
+                    currentExercise = 0;
+                    timeLeft = block.workTime;
+                    isRest = false;
+                } else {
+                    if (currentBlock < workout.length - 1) {
+                        currentBlock++;
+                        currentExercise = 0;
+                        currentRound = 1;
+                        timeLeft = workout[currentBlock].workTime;
+                        isRest = false;
+                        isRunning = false;
+                        document.getElementById('startBtn').style.display = 'block';
+                        document.getElementById('pauseBtn').style.display = 'none';
+                    } else {
+                        isRunning = false;
+                        document.getElementById('completeBox').style.display = 'block';
+                        document.getElementById('startBtn').style.display = 'block';
+                        document.getElementById('pauseBtn').style.display = 'none';
+                        updateDisplay();
+                        return;
+                    }
+                }
+            }
+        } else {
+            timeLeft = block.restTime;
+            isRest = true;
+        }
+        
+        infoVisible = false;
+        updateDisplay();
+        
+        if (isRunning) {
+            timer = setInterval(() => {
+                timeLeft--;
+                
+                if (timeLeft === 5 || timeLeft === 4 || timeLeft === 3 || timeLeft === 2 || timeLeft === 1) {
+                    playBeep(1000, 0.15);
+                } else if (timeLeft === 0) {
+                    playBeep(1500, 0.4);
+                }
+                
+                updateDisplay();
+                if (timeLeft <= 0) {
+                    nextExercise();
+                }
+            }, 1000);
+        }
+    }
+
+    function resetWorkout() {
+        clearInterval(timer);
+        currentBlock = 0;
+        currentExercise = 0;
+        currentRound = 1;
+        timeLeft = 0;
+        isRunning = false;
+        isRest = false;
+        infoVisible = false;
+        document.getElementById('completeBox').style.display = 'none';
+        document.getElementById('startBtn').style.display = 'block';
+        document.getElementById('pauseBtn').style.display = 'none';
+        document.getElementById('nextBtn').disabled = true;
+        updateDisplay();
+    }
+
+    updateDisplay();
+    document.getElementById('nextBtn').disabled = true;
+</script>
+```
+
+</body>
+</html>
